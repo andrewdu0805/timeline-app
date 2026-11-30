@@ -694,14 +694,23 @@ io.on('connection', (socket) => {
       room.tickInterval = null;
     }
     room.status = 'idle';
+    room.durationMinutes = 120;
     room.speed = 1;
     room.elapsedTimeMs = 0;
     room.clicks = [];
+    room.videoId = '';
+    room.videoTitle = '';
+    room.priceData = null;
+    room.lastDriveLookupKey = null;
     broadcastRoomPatch(room.roomId, {
       status: 'idle',
+      durationMinutes: 120,
       speed: 1,
       elapsedTimeMs: 0,
-      clicks: []
+      clicks: [],
+      videoId: '',
+      videoTitle: '',
+      priceDataInfo: null
     });
     broadcastRoomsListIfChanged();
   });

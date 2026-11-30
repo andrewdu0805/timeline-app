@@ -100,7 +100,7 @@ const HostScreen = ({ socket, state, onLogout }) => {
     }
   };
 
-  // Sync anchor display if state already has priceDataInfo (e.g. after refresh)
+  // Sync anchor display if state already has priceDataInfo (e.g. after refresh), or clear on reset
   useEffect(() => {
     if (state.priceDataInfo) {
       if (state.priceDataInfo.anchorMarketTime && !anchorMarketInput) {
@@ -112,8 +112,15 @@ const HostScreen = ({ socket, state, onLogout }) => {
         const s = totalSec % 60;
         setAnchorVideoInput(`${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
       }
+    } else {
+      setAnchorMarketInput('');
+      setAnchorVideoInput('00:00');
+      setPriceError('');
+      if (!state.videoId) {
+        setDriveStatus(null);
+      }
     }
-  }, [state.priceDataInfo]);
+  }, [state.priceDataInfo, state.videoId]);
 
   const handlePriceFileUpload = async (e) => {
     const file = e.target.files && e.target.files[0];
