@@ -214,6 +214,11 @@ const HostScreen = ({ socket, state, onLogout }) => {
   };
 
   const handleReset = () => {
+    setVideoUrlInput('');
+    setDriveStatus(null);
+    setPriceError('');
+    setAnchorMarketInput('');
+    setAnchorVideoInput('00:00');
     socket.emit('reset');
   };
 

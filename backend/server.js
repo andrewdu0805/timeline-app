@@ -204,7 +204,8 @@ const triggerDriveLookup = async (room, hostSocket, title, customBridgeUrl) => {
   const bridgeUrl = (customBridgeUrl || room.driveBridgeUrl || process.env.GDRIVE_BRIDGE_URL || '').trim();
   if (!bridgeUrl || !isValidAppsScriptUrl(bridgeUrl) || !title) return;
 
-  const lookupKey = `${room.videoId}:${title}`;
+  const targetVideoId = room.videoId;
+  const lookupKey = `${targetVideoId}:${title}`;
   if (room.lastDriveLookupKey === lookupKey) return;
   room.lastDriveLookupKey = lookupKey;
 
@@ -220,12 +221,17 @@ const triggerDriveLookup = async (room, hostSocket, title, customBridgeUrl) => {
     });
     clearTimeout(timer);
 
+    // Abort if room was reset or switched to another video while Drive fetch was in flight
+    if (room.videoId !== targetVideoId || room.status !== 'idle') return;
+
     if (!res.ok) {
       hostSocket.emit('drive_sync_status', { status: 'error', title, message: `雲端回應錯誤 (${res.status})` });
       return;
     }
 
     const data = await res.json();
+    if (room.videoId !== targetVideoId || room.status !== 'idle') return;
+
     if (data && data.found && data.base64) {
       hostSocket.emit('drive_price_file', {
         fileName: data.fileName || `${title}.csv`,
@@ -240,6 +246,7 @@ const triggerDriveLookup = async (room, hostSocket, title, customBridgeUrl) => {
       });
     }
   } catch (err) {
+    if (room.videoId !== targetVideoId || room.status !== 'idle') return;
     hostSocket.emit('drive_sync_status', {
       status: 'error',
       title,
@@ -510,11 +517,12 @@ io.on('connection', (socket) => {
 
       room.videoId = id;
       room.videoTitle = '';
+      room.priceData = null;
       room.lastDriveLookupKey = null;
       if (customBridgeUrl) {
         room.driveBridgeUrl = customBridgeUrl;
       }
-      broadcastRoomPatch(room.roomId, { videoId: room.videoId, videoTitle: '' });
+      broadcastRoomPatch(room.roomId, { videoId: room.videoId, videoTitle: '', priceDataInfo: null });
 
       // Try fetching YouTube title immediately via oEmbed so Google Drive lookup starts right away
       const bridgeUrl = (customBridgeUrl || room.driveBridgeUrl || process.env.GDRIVE_BRIDGE_URL || '').trim();
