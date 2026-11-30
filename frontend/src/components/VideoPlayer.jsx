@@ -38,10 +38,14 @@ const VideoPlayer = ({ videoId, state, onDurationReady }) => {
     }
   }, [state.elapsedTimeMs, state.status]);
 
-  // Reset flags when video changes
+  // Reset all player & preview flags whenever videoId changes or is cleared on Reset
   useEffect(() => {
     durationReportedRef.current = false;
     isPreviewingRef.current = false;
+    previewedVideoIdRef.current = null;
+    if (!videoId) {
+      playerRef.current = null;
+    }
   }, [videoId]);
 
   const syncPlayer = () => {
@@ -121,6 +125,15 @@ const VideoPlayer = ({ videoId, state, onDurationReady }) => {
   const onStateChange = (event) => {
     checkDuration();
 
+    // If still waiting for first-frame preview and YouTube just finished cueing (state 5), kick off muted play
+    if (isPreviewingRef.current && event.data === 5 && statusRef.current === 'idle') {
+      try {
+        if (event.target.mute) event.target.mute();
+        event.target.playVideo();
+      } catch (e) {}
+      return;
+    }
+
     // As soon as the muted first-frame preview starts playing (state 1), immediately pause at 00:00 & unmute
     if (isPreviewingRef.current && event.data === 1 && statusRef.current === 'idle') {
       isPreviewingRef.current = false;
@@ -191,6 +204,7 @@ const VideoPlayer = ({ videoId, state, onDurationReady }) => {
   return (
     <div className={`video-player-container ${isShieldActive ? 'video-shielded' : ''}`}>
       <YouTube 
+        key={videoId}
         videoId={videoId} 
         opts={opts} 
         onReady={onReady} 
