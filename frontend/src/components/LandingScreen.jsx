@@ -10,6 +10,8 @@ const LandingScreen = ({
   roomsList = [],
   roomsFullNotice = null,
   setRoomsFullNotice,
+  roomClosedNotice = null,
+  setRoomClosedNotice,
   maxRooms = 5
 }) => {
   const [nameInput, setNameInput] = useState(() => {
@@ -49,6 +51,7 @@ const LandingScreen = ({
       const targetRoomId = roomsList.length >= 2 ? selectedRoomId : (roomsList[0]?.roomId || '1');
       if (setSelectedRoomId) setSelectedRoomId(targetRoomId);
       if (setRoomsFullNotice) setRoomsFullNotice(null);
+      if (setRoomClosedNotice) setRoomClosedNotice(null);
       setGuestName(name);
       setRole('guest');
       if (socket) {
@@ -78,6 +81,7 @@ const LandingScreen = ({
         }
         if (res && res.ok) {
           if (setRoomsFullNotice) setRoomsFullNotice(null);
+          if (setRoomClosedNotice) setRoomClosedNotice(null);
           if (setSelectedRoomId && res.roomId) setSelectedRoomId(res.roomId);
           setRole('host');
         }
@@ -91,6 +95,24 @@ const LandingScreen = ({
       <div className="glass-card">
         <h1 className="title">Timeline Tracker</h1>
         <p className="subtitle">Join the journey in real-time</p>
+
+        {roomClosedNotice && (
+          <div
+            style={{
+              marginBottom: '0.9rem',
+              padding: '0.6rem 0.8rem',
+              borderRadius: '8px',
+              border: '1px solid rgba(96, 165, 250, 0.55)',
+              background: 'rgba(59, 130, 246, 0.15)',
+              color: '#bfdbfe',
+              fontSize: '0.86rem',
+              lineHeight: 1.5,
+              textAlign: 'left'
+            }}
+          >
+            ℹ️ 「{roomClosedNotice.roomName}」的主機 (Host) 已退出，教室已關閉。
+          </div>
+        )}
 
         {roomsFullNotice && (
           <div

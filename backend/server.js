@@ -284,6 +284,53 @@ const cleanupEmptyRooms = () => {
   }
 };
 
+// Close a classroom and evict all remaining Guests back to the landing screen when its Host exits
+const closeRoomAndEvictAll = (room, excludeSocketId = null) => {
+  if (!room) return;
+  const rId = room.roomId;
+  const rName = room.roomName;
+  const channel = `room_${rId}`;
+
+  if (room.tickInterval) {
+    clearInterval(room.tickInterval);
+    room.tickInterval = null;
+  }
+
+  for (const key of Array.from(disconnectTimers.keys())) {
+    if (key.startsWith(`${rId}:`)) {
+      clearTimeout(disconnectTimers.get(key));
+      disconnectTimers.delete(key);
+    }
+  }
+
+  const roomSockets = io.sockets.adapter.rooms.get(channel);
+  if (roomSockets) {
+    for (const sId of Array.from(roomSockets)) {
+      const s = io.sockets.sockets.get(sId);
+      if (!s) continue;
+      if (sId !== excludeSocketId) {
+        s.emit('room_closed', { roomId: rId, roomName: rName, reason: 'host_left' });
+      }
+      s.leave(channel);
+      s.role = null;
+      s.roomId = null;
+    }
+  }
+
+  room.guests = [];
+  room.clicks = [];
+  room.hostClientId = null;
+  room.hostSocketId = null;
+  room.hostOnline = false;
+  rooms.delete(rId);
+
+  if (rooms.size === 0) {
+    getOrCreateRoom('1');
+  }
+
+  broadcastRoomsListIfChanged();
+};
+
 const startRoomTick = (room) => {
   if (room.tickInterval) clearInterval(room.tickInterval);
   room.lastTickTime = Date.now();
@@ -437,18 +484,12 @@ io.on('connection', (socket) => {
 
     const room = rooms.get(String(socket.roomId || '1'));
     if (room && (room.hostClientId === cId || room.hostSocketId === socket.id)) {
-      room.hostClientId = null;
-      room.hostSocketId = null;
-      room.hostOnline = false;
-      broadcastRoomPatch(room.roomId, { hasHost: false, hostOnline: false });
-    }
-    if (socket.roomId) {
+      closeRoomAndEvictAll(room, socket.id);
+    } else if (socket.roomId) {
       socket.leave(`room_${socket.roomId}`);
     }
     socket.role = null;
     socket.roomId = null;
-    cleanupEmptyRooms();
-    broadcastRoomsListIfChanged();
   });
 
   // Helper to get the socket's current room
@@ -882,12 +923,7 @@ io.on('connection', (socket) => {
       const timer = setTimeout(() => {
         disconnectTimers.delete(hostTimerKey);
         if (room.hostClientId === cId) {
-          room.hostClientId = null;
-          room.hostSocketId = null;
-          room.hostOnline = false;
-          broadcastRoomPatch(room.roomId, { hasHost: false, hostOnline: false });
-          cleanupEmptyRooms();
-          broadcastRoomsListIfChanged();
+          closeRoomAndEvictAll(room);
         }
       }, GRACE_PERIOD_MS);
       disconnectTimers.set(hostTimerKey, timer);

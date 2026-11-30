@@ -69,6 +69,8 @@ function App() {
 
   // Set when a Host tried to open a classroom but the limit was reached
   const [roomsFullNotice, setRoomsFullNotice] = useState(null);
+  // Set when the Host exited and closed the classroom
+  const [roomClosedNotice, setRoomClosedNotice] = useState(null);
 
   const [gameState, setGameState] = useState({
     roomId: '1',
@@ -227,6 +229,19 @@ function App() {
       } catch (e) {}
     });
 
+    // Classroom closed because Host exited: evict Guest back to landing screen
+    socket.on('room_closed', ({ roomName } = {}) => {
+      try {
+        sessionStorage.removeItem('timeline_session_role');
+        sessionStorage.removeItem('timeline_session_room');
+        localStorage.removeItem('timeline_role');
+        localStorage.removeItem('timeline_room_id');
+      } catch (e) {}
+      setRole(null);
+      setRoomId('1');
+      setRoomClosedNotice({ roomName: roomName || '教室' });
+    });
+
     socket.on('new_click', (clickData) => {
       setGameState((prev) => {
         const exists = prev.clicks.some(
@@ -245,6 +260,7 @@ function App() {
       socket.off('rooms_list_update');
       socket.off('room_assigned');
       socket.off('rooms_full');
+      socket.off('room_closed');
       socket.off('new_click');
     };
   }, []);
@@ -260,6 +276,8 @@ function App() {
         roomsList={roomsList}
         roomsFullNotice={roomsFullNotice}
         setRoomsFullNotice={setRoomsFullNotice}
+        roomClosedNotice={roomClosedNotice}
+        setRoomClosedNotice={setRoomClosedNotice}
         maxRooms={gameState.maxRooms || 5}
       />
     );
