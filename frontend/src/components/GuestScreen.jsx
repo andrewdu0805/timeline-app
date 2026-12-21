@@ -15,8 +15,6 @@ const GuestScreen = ({ socket, state, guestName, onLogout, roomsList = [], onSwi
     setTimeout(() => setClickEffect(null), 300);
   };
 
-  const handleSeek = (ms) => socket.emit('seek_timeline', ms);
-
   const isMobilePhone = getDeviceType() === 'Mobile';
 
   const myClicks = state.clicks.filter(c => c.name === guestName);
@@ -119,15 +117,7 @@ const GuestScreen = ({ socket, state, guestName, onLogout, roomsList = [], onSwi
           </div>
         </div>
 
-        {/* Group 2: Controls */}
-        <div className="guest-header-group center">
-          <div className="control-group" style={{ display: 'flex', gap: '0.5rem' }}>
-            <button className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }} onClick={() => handleSeek(-10000)} disabled={state.status === 'idle' || state.status === 'finished'}>-10秒</button>
-            <button className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }} onClick={() => handleSeek(10000)} disabled={state.status === 'idle' || state.status === 'finished'}>+10秒</button>
-          </div>
-        </div>
-
-        {/* Group 3: Balance & Status */}
+        {/* Group 2: Balance & Status */}
         <div className="guest-header-group right">
           {state.status !== 'idle' && (
             <div className="live-balance" style={{ display: 'flex', gap: '0.5rem', background: 'rgba(0,0,0,0.4)', padding: '0.2rem 0.5rem', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.1)', fontSize: '0.85rem', alignItems: 'center' }}>

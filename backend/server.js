@@ -654,6 +654,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('seek_timeline', (offsetMs) => {
+    if (socket.role !== 'host') return;
     const room = getSocketRoom();
     if (!room) return;
     if (room.status !== 'idle') {
