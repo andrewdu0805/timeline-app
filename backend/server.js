@@ -618,6 +618,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('pause_timeline', () => {
+    if (socket.role !== 'host') return;
     const room = getSocketRoom();
     if (!room) return;
     if (room.status === 'running') {
@@ -638,6 +639,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('resume_timeline', () => {
+    if (socket.role !== 'host') return;
     const room = getSocketRoom();
     if (!room) return;
     if (room.status === 'paused') {

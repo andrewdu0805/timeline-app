@@ -15,8 +15,6 @@ const GuestScreen = ({ socket, state, guestName, onLogout, roomsList = [], onSwi
     setTimeout(() => setClickEffect(null), 300);
   };
 
-  const handlePause = () => socket.emit('pause_timeline');
-  const handleResume = () => socket.emit('resume_timeline');
   const handleSeek = (ms) => socket.emit('seek_timeline', ms);
 
   const isMobilePhone = getDeviceType() === 'Mobile';
@@ -124,12 +122,6 @@ const GuestScreen = ({ socket, state, guestName, onLogout, roomsList = [], onSwi
         {/* Group 2: Controls */}
         <div className="guest-header-group center">
           <div className="control-group" style={{ display: 'flex', gap: '0.5rem' }}>
-            {state.status === 'running' && (
-               <button className="btn btn-primary" style={{ padding: '0.4rem 1rem', backgroundColor: '#f59e0b', fontSize: '0.9rem' }} onClick={handlePause}>暫停</button>
-            )}
-            {state.status === 'paused' && (
-               <button className="btn btn-primary" style={{ padding: '0.4rem 1rem', backgroundColor: '#10b981', fontSize: '0.9rem' }} onClick={handleResume}>繼續</button>
-            )}
             <button className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }} onClick={() => handleSeek(-10000)} disabled={state.status === 'idle' || state.status === 'finished'}>-10秒</button>
             <button className="btn btn-secondary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }} onClick={() => handleSeek(10000)} disabled={state.status === 'idle' || state.status === 'finished'}>+10秒</button>
           </div>
