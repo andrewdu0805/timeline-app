@@ -241,17 +241,18 @@ body {
   background: rgba(255, 255, 255, 0.02);
 }
 .area-hint {
-  opacity: 0.3;
-  font-size: 2rem;
+  opacity: 0.55;
+  font-size: 2.5rem;
   font-weight: 800;
-  color: var(--text-secondary);
+  color: #f8fafc;
   pointer-events: none;
   transition: opacity 0.3s;
   writing-mode: vertical-rl;
   text-orientation: mixed;
+  letter-spacing: 0.08em;
 }
 .interaction-area.active:hover .area-hint {
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .timeline-track {
@@ -463,12 +464,27 @@ body {
     white-space: nowrap !important;
   }
   .guest-screen .user-info {
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
+    flex-shrink: 0;
+    gap: 0.25rem !important;
+  }
+  .guest-screen .user-info > span:first-child {
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .guest-screen .guest-video-link {
     min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    max-width: 115px;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.35rem;
   }
   .guest-screen .timeline-clock-header {
-    font-size: 0.88rem !important;
+    font-size: 0.84rem !important;
     letter-spacing: 0 !important;
+    flex-shrink: 0;
   }
   .guest-screen .live-balance {
     font-size: 0.76rem !important;
@@ -665,7 +681,7 @@ body {
   .title { font-size: 2rem; }
   .controls { flex-direction: column; align-items: stretch; }
   .control-group { justify-content: space-between; }
-  .area-hint { font-size: 1.5rem; }
+  .area-hint { font-size: 2.3rem; opacity: 0.68; color: #ffffff; }
   .marker-label { transform: scale(0.8); }
   .split-layout { flex-direction: column; }
   .split-timeline-pane { flex: 1; min-height: 60vh; width: 100%; overflow: visible; }
