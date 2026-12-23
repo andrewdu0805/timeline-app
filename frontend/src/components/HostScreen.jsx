@@ -467,8 +467,8 @@ const HostScreen = ({ socket, state, onLogout }) => {
 
           <div className="control-group speed-controls" style={{ gap: '0.25rem' }}>
             <label style={{ fontSize: '0.8rem' }}>Speed:</label>
-            {[1, 1.5, 2].map(s => (
-              <button key={s} className={`btn btn-speed ${state.speed === s ? 'active' : ''}`} style={{ padding: '0.25rem 0.55rem', fontSize: '0.8rem' }} onClick={() => handleSetSpeed(s)} disabled={state.status === 'finished'}>{s}x</button>
+            {[0.5, 1, 1.5, 2].map(s => (
+              <button key={s} className={`btn btn-speed ${state.speed === s ? 'active' : ''}`} style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }} onClick={() => handleSetSpeed(s)} disabled={state.status === 'finished'}>{s}x</button>
             ))}
           </div>
 
